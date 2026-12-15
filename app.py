@@ -1,5 +1,8 @@
 import asyncio
 import os
+import queue
+import threading
+import time
 import streamlit as st
 from dotenv import load_dotenv
 from google import genai
@@ -26,21 +29,38 @@ def get_rag_index():
     return build_index(chunks)
 
 
-async def ask_live(prompt: str) -> str:
-    parts = []
-    async with client.aio.live.connect(model=MODEL, config=CONFIG) as session:
-        await session.send_client_content(
-            turns={"role": "user", "parts": [{"text": prompt}]},
-            turn_complete=True,
-        )
-        async for msg in session.receive():
-            sc = msg.server_content
-            if sc:
-                if sc.output_transcription and sc.output_transcription.text:
-                    parts.append(sc.output_transcription.text)
-                if sc.turn_complete:
-                    break
-    return "".join(parts)
+def stream_live(prompt: str):
+    """Bridge async Gemini Live API chunks to a sync generator for st.write_stream."""
+    q: queue.Queue[str | None] = queue.Queue()
+
+    async def _run():
+        try:
+            async with client.aio.live.connect(model=MODEL, config=CONFIG) as session:
+                await session.send_client_content(
+                    turns={"role": "user", "parts": [{"text": prompt}]},
+                    turn_complete=True,
+                )
+                async for msg in session.receive():
+                    sc = msg.server_content
+                    if sc:
+                        if sc.output_transcription and sc.output_transcription.text:
+                            q.put(sc.output_transcription.text)
+                        if sc.turn_complete:
+                            break
+        finally:
+            q.put(None)
+
+    thread = threading.Thread(target=lambda: asyncio.run(_run()), daemon=True)
+    thread.start()
+
+    while True:
+        chunk = q.get()
+        if chunk is None:
+            break
+        for word in chunk.split(" "):
+            if word:
+                yield word + " "
+                time.sleep(0.02)
 
 
 st.set_page_config(page_title="Gemini 4 Live + RAG", page_icon="✨")
@@ -74,9 +94,7 @@ if question := st.chat_input("Ask a question from your knowledge base..."):
     )
 
     with st.chat_message("assistant"):
-        with st.spinner("Thinking..."):
-            answer = asyncio.run(ask_live(prompt))
-        st.markdown(answer)
+        answer = st.write_stream(stream_live(prompt))
         with st.expander("Retrieved Context"):
             st.markdown("\n\n---\n\n".join(top_chunks))
 
