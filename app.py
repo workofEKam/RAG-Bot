@@ -31,9 +31,9 @@ USER_AVATAR = "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto
 BOT_AVATAR = "https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=128&q=80"
 
 SAMPLE_QUESTIONS = [
-    "What did he build at Accenture?",
-    "Tell me about the OneVote project.",
-    "What is his technical stack?",
+    "What did Ekam build at Accenture?",
+    "Tell me about the OneVote project",
+    "What is Ekam's technical stack?",
 ]
 
 
@@ -251,8 +251,9 @@ def handle_question(question: str, index):
     top_chunks = retrieve(question, index, top_k=2)
     context = "\n\n".join(top_chunks)
     prompt = (
+        "You are askEkam, a friendly AI assistant that tells visitors about Ekamjot Singh. "
         "Answer the question using only the context below. "
-        "If the answer is not in the context, say you don't know.\n\n"
+        "If the answer is not in the context, politely say you don't have that detail yet.\n\n"
         f"Context:\n{context}\n\n"
         f"Question: {question}"
     )
@@ -260,7 +261,7 @@ def handle_question(question: str, index):
     with st.chat_message("assistant", avatar=BOT_AVATAR):
         answer = st.write_stream(stream_live(prompt))
         render_copy_button(answer)
-        with st.expander(f"Retrieved Context ({len(top_chunks)})"):
+        with st.expander(f"Sources ({len(top_chunks)})"):
             st.markdown("\n\n---\n\n".join(top_chunks))
 
     st.session_state.messages.append(
@@ -268,17 +269,21 @@ def handle_question(question: str, index):
     )
 
 
-st.set_page_config(page_title="Gemini 4 Live + RAG", page_icon="✨", layout="centered")
+st.set_page_config(
+    page_title="askEkam — Chat with Ekam's AI",
+    page_icon="✨",
+    layout="centered",
+)
 inject_styles()
 
-with st.spinner("Indexing knowledge base..."):
+with st.spinner("Loading askEkam..."):
     index = get_rag_index()
 
 st.markdown(
-    f"""
+    """
     <div class="rag-header">
-      <div class="rag-title">✨ Gemini 4 Live + RAG</div>
-      <div class="rag-badge">Indexed {len(index)} chunks from <code>{KNOWLEDGE_FILE.name}</code></div>
+      <div class="rag-title">✨ askEkam</div>
+      <div class="rag-badge">Ekamjot Singh · AI Portfolio Assistant</div>
     </div>
     """,
     unsafe_allow_html=True,
@@ -293,8 +298,8 @@ if not st.session_state.messages and not st.session_state.pending_question:
     st.markdown(
         """
         <div class="rag-empty">
-          <h2>Ask a question from your knowledge base</h2>
-          <p>Retrieves relevant context from <code>knowledge.txt</code> and streams answers with Gemini 4 Live.</p>
+          <h2>Hi, I'm askEkam 👋</h2>
+          <p>Ask me anything about Ekamjot Singh — his Accenture internship, projects, technical stack, or achievements.</p>
         </div>
         """,
         unsafe_allow_html=True,
@@ -313,10 +318,10 @@ for msg in st.session_state.messages:
         if msg["role"] == "assistant":
             render_copy_button(msg["content"])
         if msg.get("context"):
-            with st.expander(f"Retrieved Context ({len(msg['context'])})"):
+            with st.expander(f"Sources ({len(msg['context'])})"):
                 st.markdown("\n\n---\n\n".join(msg["context"]))
 
-typed_question = st.chat_input("Ask a question from your knowledge base...")
+typed_question = st.chat_input("Ask anything about Ekam...")
 active_question = typed_question or st.session_state.pending_question
 if active_question:
     st.session_state.pending_question = None
