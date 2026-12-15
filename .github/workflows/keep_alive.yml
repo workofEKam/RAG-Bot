@@ -12,4 +12,4 @@ jobs:
     steps:
       - name: Ping Streamlit App
         run: |
-          curl -s -o /dev/null -w "%{http_code}\n" "https://YOUR_APP_NAME.streamlit.app"
+          curl -s -o /dev/null -w "%{http_code}\n" "https://askekam.streamlit.app/"
