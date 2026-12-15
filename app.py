@@ -6,9 +6,13 @@ import time
 import streamlit as st
 from dotenv import load_dotenv
 from google import genai
-from rag_gemini import KNOWLEDGE_FILE, build_index, load_chunks, retrieve
 
 load_dotenv()
+
+if not os.getenv("GEMINI_API_KEY") and "GEMINI_API_KEY" in st.secrets:
+    os.environ["GEMINI_API_KEY"] = st.secrets["GEMINI_API_KEY"]
+
+from rag_gemini import KNOWLEDGE_FILE, build_index, load_chunks, retrieve
 
 api_key = os.getenv("GEMINI_API_KEY")
 if not api_key:
