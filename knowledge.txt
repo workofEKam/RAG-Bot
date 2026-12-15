@@ -1,0 +1,16 @@
+Resume Overview
+Profile: Final-year B.Tech undergraduate in Data Science and Engineering at NIT Jalandhar (CGPA: 7.6) with hands-on enterprise software engineering experience and a strong foundation in full-stack development, Salesforce development, and computer vision.
+
+Work Experience: Completed an Advanced Application Engineering Internship at Accenture (Summer 2026), where he built an end-to-end Salesforce Leave Management Application using Lightning Web Components (LWC), Apex, and SOQL while enforcing strict enterprise data security (WITH USER MODE, OWD, Role Hierarchies).
+
+Key Projects:
+
+OneVote: Full-stack MERN + TypeScript voting platform featuring multi-factor email OTP/JWT authentication and role-based admin controls.
+
+License Plate Detection & Recognition System: End-to-end computer vision pipeline combining a custom YOLOv8 model (trained on 22,000 images), OpenCV, and EasyOCR.
+
+Faculty Publications Visualization: Data analytics and visualization suite built with Python, Pandas, and Matplotlib to uncover institutional research trends.
+
+Technical Stack: Proficient in C/C++, Python, JavaScript/TypeScript, Apex, and SQL, with experience across React, Next.js, Node.js, Express, MongoDB, and Salesforce tools.
+
+Achievements & Leadership: Solved 400+ DSA problems on LeetCode/GFG (peak rating 1493), placed 3rd in CYDO Hack CTF, and holds NCC 'A' and 'B' certifications.
